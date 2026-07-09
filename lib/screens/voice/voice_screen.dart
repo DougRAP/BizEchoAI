@@ -15,17 +15,17 @@ import 'voice_controller.dart';
 const Map<SocialPlatform, String> _generated = {
   SocialPlatform.instagram:
       'Something wonderful is brewing at Bloom Café today ☕✨ Our maple '
-          'pecan latte is back for the season — made with locally sourced '
-          'syrup and a whole lot of love. Swing by and treat yourself, '
-          'you’ve earned it. 💛',
+      'pecan latte is back for the season — made with locally sourced '
+      'syrup and a whole lot of love. Swing by and treat yourself, '
+      'you’ve earned it. 💛',
   SocialPlatform.facebook:
       'Big news for our coffee lovers! 🍁 The maple pecan latte is back for '
-          'the season, made with locally sourced syrup. Come say hi this '
-          'week — we’d love to see you. ☕',
+      'the season, made with locally sourced syrup. Come say hi this '
+      'week — we’d love to see you. ☕',
   SocialPlatform.google:
       'Our seasonal maple pecan latte is now available at Bloom Café! Made '
-          'with locally sourced maple syrup — the cosiest way to start your '
-          'morning. Visit us this week. ☕🍁',
+      'with locally sourced maple syrup — the cosiest way to start your '
+      'morning. Visit us this week. ☕🍁',
 };
 
 const List<String> _hashtags = [
@@ -70,9 +70,35 @@ class _RecordView extends ConsumerStatefulWidget {
 
 class _RecordViewState extends ConsumerState<_RecordView>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _anim =
-      AnimationController(vsync: this, duration: const Duration(seconds: 2))
-        ..repeat();
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 2),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _RecordView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncAnimation();
+  }
+
+  // Only spin the controller while there's motion to show. When idle it's
+  // stopped, so the AnimatedBuilders don't rebuild every frame. (Audit F4)
+  void _syncAnimation() {
+    final active =
+        widget.state.stage == VoiceStage.recording ||
+        widget.state.stage == VoiceStage.generating;
+    if (active && !_anim.isAnimating) {
+      _anim.repeat();
+    } else if (!active && _anim.isAnimating) {
+      _anim.stop();
+    }
+  }
 
   @override
   void dispose() {
@@ -92,10 +118,7 @@ class _RecordViewState extends ConsumerState<_RecordView>
         children: [
           Text('Voice to Post', style: AppText.h1),
           const SizedBox(height: 4),
-          Text(
-            'The fastest way to create. Just talk.',
-            style: AppText.body,
-          ),
+          Text('The fastest way to create. Just talk.', style: AppText.body),
           Expanded(
             child: Center(
               child: Column(
@@ -117,8 +140,11 @@ class _RecordViewState extends ConsumerState<_RecordView>
                     ),
                   const SizedBox(height: 34),
                   if (stage == VoiceStage.idle) ...[
-                    Text('Tap to start recording',
-                        style: AppText.h3, textAlign: TextAlign.center),
+                    Text(
+                      'Tap to start recording',
+                      style: AppText.h3,
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       'Tell us what happened today — a new dish,\na busy morning, a happy customer.',
@@ -126,20 +152,30 @@ class _RecordViewState extends ConsumerState<_RecordView>
                       style: AppText.body,
                     ),
                   ] else if (stage == VoiceStage.recording) ...[
-                    Text(widget.state.timeLabel,
-                        style: AppText.display.copyWith(
-                            color: AppColors.primary)),
+                    Text(
+                      widget.state.timeLabel,
+                      style: AppText.display.copyWith(color: AppColors.primary),
+                    ),
                     const SizedBox(height: 10),
                     _Waveform(anim: _anim),
                     const SizedBox(height: 14),
-                    Text('Listening… tap to finish',
-                        style: AppText.body, textAlign: TextAlign.center),
+                    Text(
+                      'Listening… tap to finish',
+                      style: AppText.body,
+                      textAlign: TextAlign.center,
+                    ),
                   ] else ...[
-                    Text('Creating your posts…',
-                        style: AppText.h3, textAlign: TextAlign.center),
+                    Text(
+                      'Creating your posts…',
+                      style: AppText.h3,
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 8),
-                    Text('Writing captions for every platform.',
-                        style: AppText.body, textAlign: TextAlign.center),
+                    Text(
+                      'Writing captions for every platform.',
+                      style: AppText.body,
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ],
               ),
@@ -188,7 +224,9 @@ class _MicOrb extends StatelessWidget {
                     height: 150 + pulse * 60,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.primary.withValues(alpha: 0.16 * (1 - pulse)),
+                      color: AppColors.primary.withValues(
+                        alpha: 0.16 * (1 - pulse),
+                      ),
                     ),
                   ),
                 Container(
@@ -245,15 +283,17 @@ class _Waveform extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(bars, (i) {
               final phase = i * 0.5;
-              final h = 8 +
+              final h =
+                  8 +
                   (math.sin((anim.value * 2 * math.pi) + phase) + 1) / 2 * 34;
               return Container(
                 width: 4,
                 height: h,
                 margin: const EdgeInsets.symmetric(horizontal: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.primary
-                      .withValues(alpha: 0.5 + (h / 42) * 0.5),
+                  color: AppColors.primary.withValues(
+                    alpha: 0.5 + (h / 42) * 0.5,
+                  ),
                   borderRadius: BorderRadius.circular(4),
                 ),
               );
@@ -274,10 +314,7 @@ class _Generating extends StatelessWidget {
     return AnimatedBuilder(
       animation: anim,
       builder: (context, child) {
-        return Transform.rotate(
-          angle: anim.value * 2 * math.pi,
-          child: child,
-        );
+        return Transform.rotate(angle: anim.value * 2 * math.pi, child: child);
       },
       child: Container(
         width: 116,
@@ -297,8 +334,11 @@ class _Generating extends StatelessWidget {
             shape: BoxShape.circle,
             color: AppColors.background,
           ),
-          child: const Icon(Icons.auto_awesome_rounded,
-              color: AppColors.primary, size: 40),
+          child: const Icon(
+            Icons.auto_awesome_rounded,
+            color: AppColors.primary,
+            size: 40,
+          ),
         ),
       ),
     );
@@ -335,22 +375,30 @@ class _ResultViewState extends ConsumerState<_ResultView> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.check_circle_rounded,
-                            color: AppColors.success, size: 22),
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          color: AppColors.success,
+                          size: 22,
+                        ),
                         const SizedBox(width: 8),
                         Text('Your posts are ready', style: AppText.h2),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text('Review, tweak, and schedule in a tap.',
-                        style: AppText.body),
+                    Text(
+                      'Review, tweak, and schedule in a tap.',
+                      style: AppText.body,
+                    ),
                   ],
                 ),
               ),
               IconButton(
                 onPressed: controller.reset,
-                icon: const Icon(Icons.close_rounded,
-                    color: AppColors.textSecondary),
+                tooltip: 'Start over',
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -358,7 +406,7 @@ class _ResultViewState extends ConsumerState<_ResultView> {
         const SizedBox(height: 12),
         // platform selector
         SizedBox(
-          height: 40,
+          height: 48,
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -367,30 +415,38 @@ class _ResultViewState extends ConsumerState<_ResultView> {
               return Padding(
                 padding: const EdgeInsets.only(right: 10),
                 child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _selected = p),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 11,
+                    ),
                     decoration: BoxDecoration(
                       color: active ? AppColors.primary : AppColors.surface,
                       borderRadius: BorderRadius.circular(30),
                       border: Border.all(
-                          color: active ? AppColors.primary : AppColors.border),
+                        color: active ? AppColors.primary : AppColors.border,
+                      ),
                     ),
                     child: Row(
                       children: [
-                        Icon(p.icon,
-                            size: 16,
-                            color: active ? Colors.white : p.color),
+                        Icon(
+                          p.icon,
+                          size: 16,
+                          color: active ? Colors.white : p.color,
+                        ),
                         const SizedBox(width: 6),
-                        Text(p.label,
-                            style: AppText.label.copyWith(
-                              color: active
-                                  ? Colors.white
-                                  : AppColors.textSecondary,
-                              fontWeight: FontWeight.w700,
-                            )),
+                        Text(
+                          p.label,
+                          style: AppText.label.copyWith(
+                            color: active
+                                ? Colors.white
+                                : AppColors.textSecondary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -434,32 +490,45 @@ class _ResultViewState extends ConsumerState<_ResultView> {
                         const SizedBox(width: 8),
                         Text(_selected.label, style: AppText.bodyStrong),
                         const Spacer(),
-                        Text('${_generated[_selected]!.length} chars',
-                            style: AppText.caption),
+                        Text(
+                          '${_generated[_selected]!.length} chars',
+                          style: AppText.caption,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Text(_generated[_selected]!,
-                        style: AppText.body.copyWith(
-                            color: AppColors.textPrimary, height: 1.55)),
+                    Text(
+                      _generated[_selected]!,
+                      style: AppText.body.copyWith(
+                        color: AppColors.textPrimary,
+                        height: 1.55,
+                      ),
+                    ),
                     if (_selected == SocialPlatform.instagram) ...[
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: _hashtags
-                            .map((h) => Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primarySoft,
-                                    borderRadius: BorderRadius.circular(20),
+                            .map(
+                              (h) => Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primarySoft,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  h,
+                                  style: AppText.caption.copyWith(
+                                    color: AppColors.primaryDark,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  child: Text(h,
-                                      style: AppText.caption.copyWith(
-                                          color: AppColors.primaryDark,
-                                          fontWeight: FontWeight.w600)),
-                                ))
+                                ),
+                              ),
+                            )
                             .toList(),
                       ),
                     ],
@@ -469,19 +538,22 @@ class _ResultViewState extends ConsumerState<_ResultView> {
                     Row(
                       children: [
                         _GhostAction(
-                            icon: Icons.refresh_rounded,
-                            label: 'Regenerate',
-                            onTap: () {}),
+                          icon: Icons.refresh_rounded,
+                          label: 'Regenerate',
+                          onTap: () {},
+                        ),
                         const SizedBox(width: 8),
                         _GhostAction(
-                            icon: Icons.edit_outlined,
-                            label: 'Edit',
-                            onTap: () {}),
+                          icon: Icons.edit_outlined,
+                          label: 'Edit',
+                          onTap: () {},
+                        ),
                         const SizedBox(width: 8),
                         _GhostAction(
-                            icon: Icons.image_outlined,
-                            label: 'Photo',
-                            onTap: () {}),
+                          icon: Icons.image_outlined,
+                          label: 'Photo',
+                          onTap: () {},
+                        ),
                       ],
                     ),
                   ],
@@ -497,9 +569,13 @@ class _ResultViewState extends ConsumerState<_ResultView> {
               Center(
                 child: TextButton(
                   onPressed: () {},
-                  child: Text('Post now',
-                      style: AppText.button.copyWith(
-                          color: AppColors.primary, fontSize: 15)),
+                  child: Text(
+                    'Post now',
+                    style: AppText.button.copyWith(
+                      color: AppColors.tealText,
+                      fontSize: 15,
+                    ),
+                  ),
                 ),
               ),
             ],

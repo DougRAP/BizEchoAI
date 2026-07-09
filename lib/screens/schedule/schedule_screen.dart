@@ -36,8 +36,10 @@ class ScheduleScreen extends StatelessWidget {
                     children: [
                       Text('Schedule', style: AppText.h1),
                       const SizedBox(height: 4),
-                      Text('Your content calendar, sorted.',
-                          style: AppText.body),
+                      Text(
+                        'Your content calendar, sorted.',
+                        style: AppText.body,
+                      ),
                     ],
                   ),
                 ),
@@ -50,10 +52,12 @@ class ScheduleScreen extends StatelessWidget {
             for (final entry in _grouped.entries) ...[
               _DayHeader(label: entry.key, count: entry.value.length),
               const SizedBox(height: 12),
-              ...entry.value.map((p) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _ScheduledCard(post: p),
-                  )),
+              ...entry.value.map(
+                (p) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _ScheduledCard(post: p),
+                ),
+              ),
               const SizedBox(height: 12),
             ],
           ],
@@ -117,11 +121,12 @@ class _WeekStrip extends StatelessWidget {
           final hasPosts = i <= 4; // demo: posts earlier in the week
           return Column(
             children: [
-              Text(dayNames[i],
-                  style: AppText.caption.copyWith(
-                      color: isToday
-                          ? AppColors.primary
-                          : AppColors.textMuted)),
+              Text(
+                dayNames[i],
+                style: AppText.caption.copyWith(
+                  color: isToday ? AppColors.primary : AppColors.textMuted,
+                ),
+              ),
               const SizedBox(height: 8),
               Container(
                 width: 36,
@@ -131,21 +136,20 @@ class _WeekStrip extends StatelessWidget {
                   gradient: isToday ? AppColors.tealGradient : null,
                   shape: BoxShape.circle,
                 ),
-                child: Text('${date.day}',
-                    style: AppText.bodyStrong.copyWith(
-                        fontSize: 14,
-                        color: isToday
-                            ? Colors.white
-                            : AppColors.textPrimary)),
+                child: Text(
+                  '${date.day}',
+                  style: AppText.bodyStrong.copyWith(
+                    fontSize: 14,
+                    color: isToday ? Colors.white : AppColors.textPrimary,
+                  ),
+                ),
               ),
               const SizedBox(height: 6),
               Container(
                 width: 5,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: hasPosts
-                      ? AppColors.sage
-                      : Colors.transparent,
+                  color: hasPosts ? AppColors.sage : Colors.transparent,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -174,8 +178,10 @@ class _DayHeader extends StatelessWidget {
             color: AppColors.surfaceAlt,
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text('$count',
-              style: AppText.caption.copyWith(fontWeight: FontWeight.w700)),
+          child: Text(
+            '$count',
+            style: AppText.caption.copyWith(fontWeight: FontWeight.w700),
+          ),
         ),
       ],
     );
@@ -221,8 +227,11 @@ class _ScheduledCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.schedule_rounded,
-                        size: 13, color: AppColors.textMuted),
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 13,
+                      color: AppColors.textMuted,
+                    ),
                     const SizedBox(width: 4),
                     Text(post.time, style: AppText.caption),
                     const Spacer(),
@@ -230,11 +239,12 @@ class _ScheduledCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(post.caption,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.bodyStrong
-                        .copyWith(fontSize: 14, height: 1.4)),
+                Text(
+                  post.caption,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.bodyStrong.copyWith(fontSize: 14, height: 1.4),
+                ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -243,8 +253,23 @@ class _ScheduledCard extends StatelessWidget {
                       const SizedBox(width: 6),
                     ],
                     const Spacer(),
-                    const Icon(Icons.more_horiz_rounded,
-                        color: AppColors.textMuted, size: 20),
+                    Semantics(
+                      button: true,
+                      label: 'Post options',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {},
+                        child: const SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: Icon(
+                            Icons.more_horiz_rounded,
+                            color: AppColors.textMuted,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ],

@@ -16,8 +16,13 @@ class InsightsScreen extends StatefulWidget {
 class _InsightsScreenState extends State<InsightsScreen> {
   int _period = 0; // 0 = Week, 1 = Month
 
+  bool get _isWeek => _period == 0;
+
   @override
   Widget build(BuildContext context) {
+    final stats = _isWeek ? Demo.insightStats : Demo.insightStatsMonth;
+    final chartData = _isWeek ? Demo.reachByDay : Demo.reachByWeek;
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -26,19 +31,25 @@ class _InsightsScreenState extends State<InsightsScreen> {
           children: [
             Text('Insights', style: AppText.h1),
             const SizedBox(height: 4),
-            Text('See what’s working — in plain English.',
-                style: AppText.body),
+            Text('See what’s working — in plain English.', style: AppText.body),
             const SizedBox(height: 18),
             _PeriodToggle(
               value: _period,
               onChanged: (v) => setState(() => _period = v),
             ),
             const SizedBox(height: 20),
-            _StatGrid(),
+            _StatGrid(stats: stats),
             const SizedBox(height: 20),
-            const _ReachChartCard(),
+            _ReachChartCard(
+              data: chartData,
+              title: _isWeek ? 'Reach this week' : 'Reach this month',
+              subtitle: _isWeek
+                  ? '3,240 people saw your posts'
+                  : '12,400 people saw your posts',
+              delta: _isWeek ? '+18%' : '+22%',
+            ),
             const SizedBox(height: 20),
-            SectionHeader(title: 'Top performing post'),
+            const SectionHeader(title: 'Top performing post'),
             const SizedBox(height: 12),
             const _TopPostCard(),
             const SizedBox(height: 20),
@@ -68,23 +79,26 @@ class _PeriodToggle extends StatelessWidget {
           for (var i = 0; i < 2; i++)
             Expanded(
               child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () => onChanged(i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: value == i ? AppColors.surface : Colors.transparent,
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: value == i ? AppColors.subtleShadow : null,
                   ),
-                  child: Text(i == 0 ? 'This week' : 'This month',
-                      style: AppText.label.copyWith(
-                        color: value == i
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                      )),
+                  child: Text(
+                    i == 0 ? 'This week' : 'This month',
+                    style: AppText.label.copyWith(
+                      color: value == i
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -94,63 +108,113 @@ class _PeriodToggle extends StatelessWidget {
   }
 }
 
+/// Two-column stat grid that sizes each cell to its content, so it grows
+/// gracefully at large text scales instead of overflowing. (Audit F1)
 class _StatGrid extends StatelessWidget {
+  const _StatGrid({required this.stats});
+  final List<InsightStat> stats;
+
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.55,
-      children: Demo.insightStats.map((s) {
-        return AppCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final rows = <Widget>[];
+    for (var i = 0; i < stats.length; i += 2) {
+      final left = stats[i];
+      final right = i + 1 < stats.length ? stats[i + 1] : null;
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: s.tint.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(s.icon, size: 18, color: s.tint),
-                  ),
-                  const Spacer(),
-                  Text(
-                    s.delta,
-                    style: AppText.caption.copyWith(
-                      color: s.positive ? AppColors.success : AppColors.textMuted,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
+              Expanded(child: _StatTile(stat: left)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: right == null
+                    ? const SizedBox()
+                    : _StatTile(stat: right),
               ),
-              const Spacer(),
-              Text(s.value, style: AppText.h1.copyWith(fontSize: 22)),
-              const SizedBox(height: 2),
-              Text(s.label, style: AppText.caption),
             ],
           ),
-        );
-      }).toList(),
+        ),
+      );
+      if (i + 2 < stats.length) rows.add(const SizedBox(height: 12));
+    }
+    return Column(children: rows);
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.stat});
+  final InsightStat stat;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: stat.tint.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(stat.icon, size: 18, color: stat.tint),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  stat.delta,
+                  textAlign: TextAlign.right,
+                  style: AppText.caption.copyWith(
+                    color: stat.positive
+                        ? AppColors.success
+                        : AppColors.textMuted,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(stat.value, style: AppText.h1.copyWith(fontSize: 22)),
+          const SizedBox(height: 2),
+          Text(stat.label, style: AppText.caption),
+        ],
+      ),
     );
   }
 }
 
 class _ReachChartCard extends StatelessWidget {
-  const _ReachChartCard();
+  const _ReachChartCard({
+    required this.data,
+    required this.title,
+    required this.subtitle,
+    required this.delta,
+  });
+
+  final List<DayBar> data;
+  final String title;
+  final String subtitle;
+  final String delta;
+
+  int get _peakIndex {
+    var peak = 0;
+    for (var i = 1; i < data.length; i++) {
+      if (data[i].height > data[peak].height) peak = i;
+    }
+    return peak;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = 120.0;
-    final peak = Demo.reachByDay
-        .indexWhere((d) => d.height == 1.0); // highlight best day
+    const barHeight = 120.0;
+    final peak = _peakIndex;
+
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,79 +226,71 @@ class _ReachChartCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Reach this week', style: AppText.h3),
+                    Text(title, style: AppText.h3),
                     const SizedBox(height: 2),
-                    Text('3,240 people saw your posts', style: AppText.caption),
+                    Text(subtitle, style: AppText.caption),
                   ],
                 ),
               ),
-              const SoftPill(
-                  label: '+18%',
-                  color: AppColors.success,
-                  icon: Icons.trending_up_rounded),
+              SoftPill(
+                label: delta,
+                color: AppColors.success,
+                icon: Icons.trending_up_rounded,
+              ),
             ],
           ),
           const SizedBox(height: 20),
+          // Bars in a fixed-height band...
           SizedBox(
-            height: maxHeight + 24,
+            height: barHeight,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                for (var i = 0; i < Demo.reachByDay.length; i++)
-                  _Bar(
-                    bar: Demo.reachByDay[i],
-                    maxHeight: maxHeight,
-                    highlight: i == peak,
+                for (var i = 0; i < data.length; i++)
+                  Container(
+                    width: 26,
+                    height: barHeight * data[i].height,
+                    decoration: BoxDecoration(
+                      gradient: i == peak
+                          ? AppColors.tealGradient
+                          : LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                AppColors.primary.withValues(alpha: 0.30),
+                                AppColors.primary.withValues(alpha: 0.16),
+                              ],
+                            ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
               ],
             ),
           ),
+          const SizedBox(height: 8),
+          // ...labels in their own row so they never clip at large text. (F18)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (var i = 0; i < data.length; i++)
+                SizedBox(
+                  width: 26,
+                  child: Text(
+                    data[i].label,
+                    textAlign: TextAlign.center,
+                    style: AppText.caption.copyWith(
+                      color: i == peak
+                          ? AppColors.tealText
+                          : AppColors.textMuted,
+                      fontWeight: i == peak ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
-    );
-  }
-}
-
-class _Bar extends StatelessWidget {
-  const _Bar({
-    required this.bar,
-    required this.maxHeight,
-    required this.highlight,
-  });
-  final DayBar bar;
-  final double maxHeight;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Container(
-          width: 26,
-          height: maxHeight * bar.height,
-          decoration: BoxDecoration(
-            gradient: highlight
-                ? AppColors.tealGradient
-                : LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      AppColors.primary.withValues(alpha: 0.30),
-                      AppColors.primary.withValues(alpha: 0.16),
-                    ],
-                  ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(bar.label,
-            style: AppText.caption.copyWith(
-              color: highlight ? AppColors.primary : AppColors.textMuted,
-              fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
-            )),
-      ],
     );
   }
 }
@@ -269,18 +325,32 @@ class _TopPostCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('“Fresh sourdough, still warm ☀️”',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.bodyStrong.copyWith(fontSize: 14)),
+                Text(
+                  '“Fresh sourdough, still warm ☀️”',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.bodyStrong.copyWith(fontSize: 14),
+                ),
                 const SizedBox(height: 8),
                 Row(
                   children: const [
-                    _Metric(icon: Icons.favorite_rounded, value: '248', tint: AppColors.instagram),
+                    _Metric(
+                      icon: Icons.favorite_rounded,
+                      value: '248',
+                      tint: AppColors.instagram,
+                    ),
                     SizedBox(width: 16),
-                    _Metric(icon: Icons.visibility_rounded, value: '1.2k', tint: AppColors.primary),
+                    _Metric(
+                      icon: Icons.visibility_rounded,
+                      value: '1.2k',
+                      tint: AppColors.primary,
+                    ),
                     SizedBox(width: 16),
-                    _Metric(icon: Icons.mode_comment_rounded, value: '31', tint: AppColors.sage),
+                    _Metric(
+                      icon: Icons.mode_comment_rounded,
+                      value: '31',
+                      tint: AppColors.sage,
+                    ),
                   ],
                 ),
               ],
@@ -304,7 +374,10 @@ class _Metric extends StatelessWidget {
       children: [
         Icon(icon, size: 15, color: tint),
         const SizedBox(width: 4),
-        Text(value, style: AppText.caption.copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          value,
+          style: AppText.caption.copyWith(fontWeight: FontWeight.w700),
+        ),
       ],
     );
   }
@@ -327,8 +400,11 @@ class _BestTimeCard extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(Icons.lightbulb_rounded,
-                color: AppColors.primaryDark, size: 22),
+            child: const Icon(
+              Icons.lightbulb_rounded,
+              color: AppColors.primaryDark,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(

@@ -22,11 +22,15 @@ class AppColors {
   static const Color surface = Color(0xFFFFFFFF); // cards
   static const Color surfaceAlt = Color(0xFFF4F1EB); // subtle inset areas
 
-  // Text (soft navy family)
+  // Text (soft navy family) — tuned to clear WCAG AA on cream/white.
   static const Color textPrimary = Color(0xFF2A3B4C);
-  static const Color textSecondary = Color(0xFF6B7A8A);
-  static const Color textMuted = Color(0xFFA0AAB5);
+  static const Color textSecondary = Color(0xFF54606E); // ~5.8:1 on cream
+  static const Color textMuted = Color(0xFF5A6672); // ~5.5:1 on cream
   static const Color onPrimary = Color(0xFFFFFFFF);
+
+  // Deep teal for teal-colored TEXT/links on light surfaces (brand #00BFA5
+  // is too light for AA as text). Fills/buttons keep the bright brand teal.
+  static const Color tealText = Color(0xFF00806E); // ~4.6:1 on cream/white
 
   // Lines & dividers
   static const Color border = Color(0xFFECE8E1);
@@ -58,18 +62,18 @@ class AppColors {
 
   // Soft shadow used across cards
   static List<BoxShadow> get softShadow => [
-        BoxShadow(
-          color: const Color(0xFF2A3B4C).withValues(alpha: 0.06),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-      ];
+    BoxShadow(
+      color: const Color(0xFF2A3B4C).withValues(alpha: 0.06),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+  ];
 
   static List<BoxShadow> get subtleShadow => [
-        BoxShadow(
-          color: const Color(0xFF2A3B4C).withValues(alpha: 0.04),
-          blurRadius: 14,
-          offset: const Offset(0, 4),
-        ),
-      ];
+    BoxShadow(
+      color: const Color(0xFF2A3B4C).withValues(alpha: 0.04),
+      blurRadius: 14,
+      offset: const Offset(0, 4),
+    ),
+  ];
 }

@@ -60,9 +60,7 @@ class AppTheme {
         selectedColor: AppColors.primary,
         side: const BorderSide(color: AppColors.border),
         labelStyle: AppText.label,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       ),
     );
   }

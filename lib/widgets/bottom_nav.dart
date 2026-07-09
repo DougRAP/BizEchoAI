@@ -107,10 +107,14 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (destination.isHero) {
-      return _HeroItem(selected: selected, onTap: onTap, destination: destination);
+      return _HeroItem(
+        selected: selected,
+        onTap: onTap,
+        destination: destination,
+      );
     }
 
-    final color = selected ? AppColors.primary : AppColors.textMuted;
+    final color = selected ? AppColors.tealText : AppColors.textMuted;
     return InkResponse(
       onTap: onTap,
       radius: 40,
@@ -176,14 +180,13 @@ class _HeroItem extends StatelessWidget {
                   ? Border.all(color: Colors.white, width: 2.5)
                   : null,
             ),
-            child: const Icon(Icons.mic_rounded,
-                color: Colors.white, size: 24),
+            child: const Icon(Icons.mic_rounded, color: Colors.white, size: 24),
           ),
           const SizedBox(height: 3),
           Text(
             destination.label,
             style: AppText.caption.copyWith(
-              color: selected ? AppColors.primary : AppColors.textSecondary,
+              color: selected ? AppColors.tealText : AppColors.textSecondary,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
             ),
           ),

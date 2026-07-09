@@ -47,15 +47,16 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             const SizedBox(height: 20),
             _FilterBar(
               current: _filter,
-              needsReplyCount:
-                  Demo.reviews.where((r) => r.needsReply).length,
+              needsReplyCount: Demo.reviews.where((r) => r.needsReply).length,
               onChanged: (f) => setState(() => _filter = f),
             ),
             const SizedBox(height: 16),
-            ..._filtered.map((r) => Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: _ReviewCard(review: r),
-                )),
+            ..._filtered.map(
+              (r) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: _ReviewCard(review: r),
+              ),
+            ),
           ],
         ),
       ),
@@ -90,22 +91,25 @@ class _SummaryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
                 _MiniStat(
-                    icon: Icons.reply_rounded,
-                    label: 'Response rate',
-                    value: '92%',
-                    tint: AppColors.primary),
+                  icon: Icons.reply_rounded,
+                  label: 'Response rate',
+                  value: '92%',
+                  tint: AppColors.primary,
+                ),
                 SizedBox(height: 12),
                 _MiniStat(
-                    icon: Icons.schedule_rounded,
-                    label: 'Avg reply time',
-                    value: '2h',
-                    tint: AppColors.sage),
+                  icon: Icons.schedule_rounded,
+                  label: 'Avg reply time',
+                  value: '2h',
+                  tint: AppColors.sage,
+                ),
                 SizedBox(height: 12),
                 _MiniStat(
-                    icon: Icons.trending_up_rounded,
-                    label: 'This month',
-                    value: '+14',
-                    tint: AppColors.star),
+                  icon: Icons.trending_up_rounded,
+                  label: 'This month',
+                  value: '+14',
+                  tint: AppColors.star,
+                ),
               ],
             ),
           ),
@@ -163,39 +167,46 @@ class _FilterBar extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(right: 10),
           child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => onChanged(it.$1),
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               decoration: BoxDecoration(
                 color: active ? AppColors.primary : AppColors.surface,
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(
-                    color: active ? AppColors.primary : AppColors.border),
+                  color: active ? AppColors.primary : AppColors.border,
+                ),
               ),
               child: Row(
                 children: [
-                  Text(it.$2,
-                      style: AppText.label.copyWith(
-                        color:
-                            active ? Colors.white : AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                      )),
+                  Text(
+                    it.$2,
+                    style: AppText.label.copyWith(
+                      color: active ? Colors.white : AppColors.textSecondary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   if (it.$3 != null && it.$3! > 0) ...[
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 1),
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
                       decoration: BoxDecoration(
                         color: active
                             ? Colors.white.withValues(alpha: 0.25)
                             : AppColors.primary,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text('${it.$3}',
-                          style: AppText.caption.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700)),
+                      child: Text(
+                        '${it.$3}',
+                        style: AppText.caption.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                 ],
@@ -245,9 +256,13 @@ class _ReviewCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(review.text,
-              style: AppText.body.copyWith(
-                  color: AppColors.textPrimary, height: 1.5)),
+          Text(
+            review.text,
+            style: AppText.body.copyWith(
+              color: AppColors.textPrimary,
+              height: 1.5,
+            ),
+          ),
           const SizedBox(height: 14),
           if (review.needsReply)
             _SuggestedReply(text: review.suggestedReply ?? '')
@@ -279,26 +294,37 @@ class _SuggestedReply extends StatelessWidget {
             color: AppColors.primarySoft,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.18)),
+              color: AppColors.primary.withValues(alpha: 0.18),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.auto_awesome_rounded,
-                      size: 14, color: AppColors.primaryDark),
+                  const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 14,
+                    color: AppColors.primaryDark,
+                  ),
                   const SizedBox(width: 6),
-                  Text('Suggested reply',
-                      style: AppText.caption.copyWith(
-                          color: AppColors.primaryDark,
-                          fontWeight: FontWeight.w700)),
+                  Text(
+                    'Suggested reply',
+                    style: AppText.caption.copyWith(
+                      color: AppColors.primaryDark,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
-              Text(text,
-                  style: AppText.body.copyWith(
-                      color: AppColors.textPrimary, height: 1.5)),
+              Text(
+                text,
+                style: AppText.body.copyWith(
+                  color: AppColors.textPrimary,
+                  height: 1.5,
+                ),
+              ),
             ],
           ),
         ),
@@ -307,9 +333,10 @@ class _SuggestedReply extends StatelessWidget {
           children: [
             Expanded(
               child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () {},
                 child: Container(
-                  height: 46,
+                  height: 48,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: AppColors.tealGradient,
@@ -318,28 +345,41 @@ class _SuggestedReply extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.send_rounded,
-                          color: Colors.white, size: 17),
+                      const Icon(
+                        Icons.send_rounded,
+                        color: Colors.white,
+                        size: 17,
+                      ),
                       const SizedBox(width: 8),
-                      Text('Send reply',
-                          style: AppText.button.copyWith(fontSize: 14)),
+                      Text(
+                        'Send reply',
+                        style: AppText.button.copyWith(fontSize: 14),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
             const SizedBox(width: 10),
-            GestureDetector(
-              onTap: () {},
-              child: Container(
-                height: 46,
-                width: 46,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(14),
+            Semantics(
+              button: true,
+              label: 'Edit reply',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {},
+                child: Container(
+                  height: 48,
+                  width: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceAlt,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.edit_outlined,
+                    color: AppColors.textPrimary,
+                    size: 20,
+                  ),
                 ),
-                child: const Icon(Icons.edit_outlined,
-                    color: AppColors.textPrimary, size: 20),
               ),
             ),
           ],

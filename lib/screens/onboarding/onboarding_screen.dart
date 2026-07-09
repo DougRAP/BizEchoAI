@@ -32,8 +32,16 @@ const List<_Slide> _slides = [
     icon: Icons.mic_rounded,
     accent: AppColors.primary,
     chips: [
-      _FloatingChip(Icons.auto_awesome_rounded, AppColors.sage, Alignment(-1.15, -0.7)),
-      _FloatingChip(Icons.favorite_rounded, AppColors.instagram, Alignment(1.15, -0.3)),
+      _FloatingChip(
+        Icons.auto_awesome_rounded,
+        AppColors.sage,
+        Alignment(-1.15, -0.7),
+      ),
+      _FloatingChip(
+        Icons.favorite_rounded,
+        AppColors.instagram,
+        Alignment(1.15, -0.3),
+      ),
       _FloatingChip(Icons.tag_rounded, AppColors.google, Alignment(1.0, 0.9)),
     ],
     title: 'Speak it.\nWe’ll post it.',
@@ -45,8 +53,16 @@ const List<_Slide> _slides = [
     accent: AppColors.star,
     chips: [
       _FloatingChip(Icons.star_rounded, AppColors.star, Alignment(-1.15, -0.4)),
-      _FloatingChip(Icons.chat_bubble_rounded, AppColors.primary, Alignment(1.15, -0.7)),
-      _FloatingChip(Icons.thumb_up_rounded, AppColors.sage, Alignment(1.1, 0.8)),
+      _FloatingChip(
+        Icons.chat_bubble_rounded,
+        AppColors.primary,
+        Alignment(1.15, -0.7),
+      ),
+      _FloatingChip(
+        Icons.thumb_up_rounded,
+        AppColors.sage,
+        Alignment(1.1, 0.8),
+      ),
     ],
     title: 'Never miss\na review',
     body:
@@ -56,9 +72,21 @@ const List<_Slide> _slides = [
     icon: Icons.share_rounded,
     accent: AppColors.sage,
     chips: [
-      _FloatingChip(Icons.camera_alt_rounded, AppColors.instagram, Alignment(-1.15, -0.6)),
-      _FloatingChip(Icons.facebook_rounded, AppColors.facebook, Alignment(1.15, -0.4)),
-      _FloatingChip(Icons.storefront_rounded, AppColors.google, Alignment(-1.0, 0.9)),
+      _FloatingChip(
+        Icons.camera_alt_rounded,
+        AppColors.instagram,
+        Alignment(-1.15, -0.6),
+      ),
+      _FloatingChip(
+        Icons.facebook_rounded,
+        AppColors.facebook,
+        Alignment(1.15, -0.4),
+      ),
+      _FloatingChip(
+        Icons.storefront_rounded,
+        AppColors.google,
+        Alignment(-1.0, 0.9),
+      ),
     ],
     title: 'Everywhere\nat once',
     body:
@@ -102,18 +130,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Skip
+            // Skip — hidden on the last slide (no empty tap target). (Audit F13)
             Align(
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: const EdgeInsets.only(top: 8, right: 12),
-                child: TextButton(
-                  onPressed: () => context.go('/home'),
-                  child: Text(
-                    _isLast ? '' : 'Skip',
-                    style: AppText.label.copyWith(color: AppColors.textMuted),
-                  ),
-                ),
+                child: _isLast
+                    ? const SizedBox(height: 48)
+                    : TextButton(
+                        onPressed: () => context.go('/home'),
+                        child: Text(
+                          'Skip',
+                          style: AppText.label.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ),
               ),
             ),
             Expanded(
@@ -163,17 +195,34 @@ class _SlideView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Fit-or-scroll: fills the viewport normally, scrolls at large text scale
+    // instead of overflowing. (Audit F11)
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: IntrinsicHeight(child: _content(context)),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _content(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
         children: [
           const Spacer(flex: 2),
-          // Illustration
+          // Illustration — clipBehavior none so the floating chips that sit
+          // outside the 260px box aren't clipped. (Audit F12)
           SizedBox(
             height: 260,
             width: 260,
             child: Stack(
               alignment: Alignment.center,
+              clipBehavior: Clip.none,
               children: [
                 // soft halo
                 Container(

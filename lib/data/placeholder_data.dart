@@ -195,6 +195,50 @@ class Demo {
     DayBar('S', 1.0),
     DayBar('S', 0.66),
   ];
+
+  // ---- Insights: "This month" variant ------------------------------------
+  static const List<InsightStat> insightStatsMonth = [
+    InsightStat(
+      label: 'Reach',
+      value: '12.4k',
+      delta: '+22%',
+      positive: true,
+      icon: Icons.visibility_rounded,
+      tint: AppColors.primary,
+    ),
+    InsightStat(
+      label: 'Engagement',
+      value: '2,180',
+      delta: '+15%',
+      positive: true,
+      icon: Icons.favorite_rounded,
+      tint: AppColors.instagram,
+    ),
+    InsightStat(
+      label: 'New followers',
+      value: '312',
+      delta: '+19%',
+      positive: true,
+      icon: Icons.person_add_alt_1_rounded,
+      tint: AppColors.sage,
+    ),
+    InsightStat(
+      label: 'Posts',
+      value: '21',
+      delta: 'this month',
+      positive: true,
+      icon: Icons.grid_view_rounded,
+      tint: AppColors.google,
+    ),
+  ];
+
+  /// Reach over the last 4 weeks, for the "This month" chart view.
+  static const List<DayBar> reachByWeek = [
+    DayBar('W1', 0.55),
+    DayBar('W2', 0.70),
+    DayBar('W3', 0.82),
+    DayBar('W4', 1.0),
+  ];
 }
 
 // ---- Small view models -----------------------------------------------------

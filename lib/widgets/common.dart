@@ -28,7 +28,7 @@ class SectionHeader extends StatelessWidget {
             child: Text(
               actionLabel!,
               style: AppText.label.copyWith(
-                color: AppColors.primary,
+                color: AppColors.tealText,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -149,10 +149,7 @@ class InitialsAvatar extends StatelessWidget {
         color: color.withValues(alpha: 0.14),
         shape: BoxShape.circle,
       ),
-      child: Text(
-        initials,
-        style: AppText.bodyStrong.copyWith(color: color),
-      ),
+      child: Text(initials, style: AppText.bodyStrong.copyWith(color: color)),
     );
   }
 }

@@ -12,10 +12,8 @@ class VoiceState {
   final VoiceStage stage;
   final int seconds; // elapsed recording time
 
-  VoiceState copyWith({VoiceStage? stage, int? seconds}) => VoiceState(
-        stage: stage ?? this.stage,
-        seconds: seconds ?? this.seconds,
-      );
+  VoiceState copyWith({VoiceStage? stage, int? seconds}) =>
+      VoiceState(stage: stage ?? this.stage, seconds: seconds ?? this.seconds);
 
   String get timeLabel {
     final m = seconds ~/ 60;
@@ -61,5 +59,6 @@ class VoiceController extends Notifier<VoiceState> {
   }
 }
 
-final voiceControllerProvider =
-    NotifierProvider<VoiceController, VoiceState>(VoiceController.new);
+final voiceControllerProvider = NotifierProvider<VoiceController, VoiceState>(
+  VoiceController.new,
+);

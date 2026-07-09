@@ -40,10 +40,12 @@ class HomeScreen extends StatelessWidget {
               onAction: () {},
             ),
             const SizedBox(height: 12),
-            ...Demo.recentActivity.map((a) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _ActivityRow(item: a),
-                )),
+            ...Demo.recentActivity.map(
+              (a) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _ActivityRow(item: a),
+              ),
+            ),
             const SizedBox(height: 16),
             SectionHeader(
               title: 'Coming up',
@@ -51,15 +53,19 @@ class HomeScreen extends StatelessWidget {
               onAction: () => context.go('/schedule'),
             ),
             const SizedBox(height: 12),
-            ...Demo.schedule.take(2).map((p) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _UpcomingRow(
-                    emoji: p.emoji,
-                    caption: p.caption,
-                    time: '${p.dayLabel} · ${p.time}',
-                    platforms: p.platforms,
+            ...Demo.schedule
+                .take(2)
+                .map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _UpcomingRow(
+                      emoji: p.emoji,
+                      caption: p.caption,
+                      time: '${p.dayLabel} · ${p.time}',
+                      platforms: p.platforms,
+                    ),
                   ),
-                )),
+                ),
           ],
         ),
       ),
@@ -84,7 +90,10 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Text(Demo.businessEmoji, style: const TextStyle(fontSize: 14)),
+                  Text(
+                    Demo.businessEmoji,
+                    style: const TextStyle(fontSize: 14),
+                  ),
                   const SizedBox(width: 6),
                   Text(Demo.businessName, style: AppText.body),
                 ],
@@ -92,34 +101,41 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            shape: BoxShape.circle,
-            boxShadow: AppColors.subtleShadow,
-          ),
-          child: Stack(
-            children: [
-              const Center(
-                child: Icon(Icons.notifications_none_rounded,
-                    color: AppColors.textPrimary, size: 24),
-              ),
-              Positioned(
-                right: 13,
-                top: 12,
-                child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.surface, width: 2),
+        Semantics(
+          label: 'Notifications',
+          button: true,
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+              boxShadow: AppColors.subtleShadow,
+            ),
+            child: Stack(
+              children: [
+                const Center(
+                  child: Icon(
+                    Icons.notifications_none_rounded,
+                    color: AppColors.textPrimary,
+                    size: 24,
                   ),
                 ),
-              ),
-            ],
+                Positioned(
+                  right: 13,
+                  top: 12,
+                  child: Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.surface, width: 2),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -153,7 +169,10 @@ class _HeroCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(30),
@@ -161,12 +180,19 @@ class _HeroCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.auto_awesome_rounded,
-                          color: Colors.white, size: 13),
+                      const Icon(
+                        Icons.auto_awesome_rounded,
+                        color: Colors.white,
+                        size: 13,
+                      ),
                       const SizedBox(width: 5),
-                      Text('AI powered',
-                          style: AppText.caption.copyWith(
-                              color: Colors.white, fontWeight: FontWeight.w700)),
+                      Text(
+                        'AI powered',
+                        style: AppText.caption.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -181,14 +207,17 @@ class _HeroCard extends StatelessWidget {
             Text(
               'Tap record, say what happened — done.',
               style: AppText.body.copyWith(
-                  color: Colors.white.withValues(alpha: 0.9)),
+                color: Colors.white.withValues(alpha: 0.9),
+              ),
             ),
             const SizedBox(height: 18),
             Row(
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 18, vertical: 12),
+                    horizontal: 18,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
@@ -196,18 +225,27 @@ class _HeroCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.mic_rounded,
-                          color: AppColors.primary, size: 20),
+                      const Icon(
+                        Icons.mic_rounded,
+                        color: AppColors.tealText,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
-                      Text('Record voice note',
-                          style: AppText.button
-                              .copyWith(color: AppColors.primary, fontSize: 15)),
+                      Text(
+                        'Record voice note',
+                        style: AppText.button.copyWith(
+                          color: AppColors.tealText,
+                          fontSize: 15,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 const Spacer(),
-                Icon(Icons.arrow_forward_rounded,
-                    color: Colors.white.withValues(alpha: 0.9)),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Colors.white.withValues(alpha: 0.9),
+                ),
               ],
             ),
           ],
@@ -255,11 +293,7 @@ class _StatTile extends StatelessWidget {
           const SizedBox(height: 10),
           Text(stat.value, style: AppText.h2),
           const SizedBox(height: 2),
-          Text(
-            stat.label,
-            textAlign: TextAlign.center,
-            style: AppText.caption,
-          ),
+          Text(stat.label, textAlign: TextAlign.center, style: AppText.caption),
         ],
       ),
     );
@@ -285,19 +319,26 @@ class _AttentionCard extends StatelessWidget {
               color: AppColors.sage.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(Icons.mark_chat_unread_rounded,
-                color: AppColors.sage, size: 22),
+            child: const Icon(
+              Icons.mark_chat_unread_rounded,
+              color: AppColors.sage,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('$waiting reviews waiting for you',
-                    style: AppText.bodyStrong),
+                Text(
+                  '$waiting reviews waiting for you',
+                  style: AppText.bodyStrong,
+                ),
                 const SizedBox(height: 2),
-                Text('We’ve drafted friendly replies — just tap to send.',
-                    style: AppText.caption),
+                Text(
+                  'We’ve drafted friendly replies — just tap to send.',
+                  style: AppText.caption,
+                ),
               ],
             ),
           ),
@@ -332,12 +373,17 @@ class _ActivityRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.title, style: AppText.bodyStrong.copyWith(fontSize: 14)),
+                Text(
+                  item.title,
+                  style: AppText.bodyStrong.copyWith(fontSize: 14),
+                ),
                 const SizedBox(height: 2),
-                Text(item.subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.caption),
+                Text(
+                  item.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.caption,
+                ),
               ],
             ),
           ),
@@ -382,15 +428,20 @@ class _UpcomingRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.bodyStrong.copyWith(fontSize: 14)),
+                Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.bodyStrong.copyWith(fontSize: 14),
+                ),
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    const Icon(Icons.schedule_rounded,
-                        size: 13, color: AppColors.textMuted),
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 13,
+                      color: AppColors.textMuted,
+                    ),
                     const SizedBox(width: 4),
                     Text(time, style: AppText.caption),
                   ],
