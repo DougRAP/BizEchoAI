@@ -24,7 +24,7 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
           children: [
             _Header(greeting: _greeting),
             const SizedBox(height: 22),

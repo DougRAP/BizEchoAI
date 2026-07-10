@@ -189,9 +189,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _SlideView extends StatelessWidget {
+class _SlideView extends StatefulWidget {
   const _SlideView({required this.slide});
   final _Slide slide;
+
+  @override
+  State<_SlideView> createState() => _SlideViewState();
+}
+
+class _SlideViewState extends State<_SlideView>
+    with SingleTickerProviderStateMixin {
+  // Floating chips gently pop in when the slide first appears.
+  late final AnimationController _entrance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  )..forward();
+
+  @override
+  void dispose() {
+    _entrance.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +228,7 @@ class _SlideView extends StatelessWidget {
   }
 
   Widget _content(BuildContext context) {
+    final slide = widget.slide;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
@@ -264,21 +283,34 @@ class _SlideView extends StatelessWidget {
                   ),
                   child: Icon(slide.icon, size: 48, color: Colors.white),
                 ),
-                ...slide.chips.map(
-                  (c) => Align(
-                    alignment: c.alignment,
-                    child: Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                        boxShadow: AppColors.softShadow,
-                      ),
-                      child: Icon(c.icon, size: 20, color: c.color),
+                ...slide.chips.asMap().entries.map((entry) {
+                  final i = entry.key;
+                  final c = entry.value;
+                  final anim = CurvedAnimation(
+                    parent: _entrance,
+                    curve: Interval(
+                      (i * 0.12).clamp(0.0, 1.0),
+                      1.0,
+                      curve: Curves.easeOutBack,
                     ),
-                  ),
-                ),
+                  );
+                  return Align(
+                    alignment: c.alignment,
+                    child: ScaleTransition(
+                      scale: anim,
+                      child: Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          shape: BoxShape.circle,
+                          boxShadow: AppColors.softShadow,
+                        ),
+                        child: Icon(c.icon, size: 20, color: c.color),
+                      ),
+                    ),
+                  );
+                }),
               ],
             ),
           ),

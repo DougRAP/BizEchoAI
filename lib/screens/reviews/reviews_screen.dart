@@ -7,6 +7,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
+import '../../widgets/primary_button.dart';
 
 enum _Filter { all, needsReply, replied }
 
@@ -33,11 +34,12 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final reviews = _filtered;
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
           children: [
             Text('Reviews', style: AppText.h1),
             const SizedBox(height: 4),
@@ -51,12 +53,23 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
               onChanged: (f) => setState(() => _filter = f),
             ),
             const SizedBox(height: 16),
-            ..._filtered.map(
-              (r) => Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: _ReviewCard(review: r),
+            if (reviews.isEmpty)
+              EmptyState(
+                icon: Icons.reviews_rounded,
+                title: _filter == _Filter.needsReply
+                    ? 'You’re all caught up'
+                    : 'No reviews yet',
+                message: _filter == _Filter.needsReply
+                    ? 'Every review has a reply. Nice work! 🎉'
+                    : 'New reviews from Google and Facebook will show up here as customers leave them.',
+              )
+            else
+              ...reviews.map(
+                (r) => Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: _ReviewCard(review: r),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -282,50 +295,75 @@ class _SuggestedReply extends StatelessWidget {
   const _SuggestedReply({required this.text});
   final String text;
 
+  // Opens the (placeholder) reply editor. Shared by the tappable card and
+  // both Edit affordances.
+  void _openEditor(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ReplyEditorSheet(initialText: text),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.primarySoft,
+        // Whole card is tappable → opens the editor.
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.18),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+            onTap: () => _openEditor(context),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.18),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.auto_awesome_rounded,
-                    size: 14,
-                    color: AppColors.primaryDark,
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 14,
+                        color: AppColors.primaryDark,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Suggested reply',
+                        style: AppText.caption.copyWith(
+                          color: AppColors.primaryDark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.edit_rounded,
+                        size: 14,
+                        color: AppColors.primaryDark,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(height: 8),
                   Text(
-                    'Suggested reply',
-                    style: AppText.caption.copyWith(
-                      color: AppColors.primaryDark,
-                      fontWeight: FontWeight.w700,
+                    text,
+                    style: AppText.body.copyWith(
+                      color: AppColors.textPrimary,
+                      height: 1.5,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                text,
-                style: AppText.body.copyWith(
-                  color: AppColors.textPrimary,
-                  height: 1.5,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -366,7 +404,7 @@ class _SuggestedReply extends StatelessWidget {
               label: 'Edit reply',
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () {},
+                onTap: () => _openEditor(context),
                 child: Container(
                   height: 48,
                   width: 48,
@@ -385,6 +423,88 @@ class _SuggestedReply extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Placeholder editor sheet: an editable text field seeded with the suggested
+/// reply. Wiring to a real send/save comes with the backend.
+class _ReplyEditorSheet extends StatefulWidget {
+  const _ReplyEditorSheet({required this.initialText});
+  final String initialText;
+
+  @override
+  State<_ReplyEditorSheet> createState() => _ReplyEditorSheetState();
+}
+
+class _ReplyEditorSheetState extends State<_ReplyEditorSheet> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialText,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      // Lift above the keyboard.
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text('Edit reply', style: AppText.h3),
+            const SizedBox(height: 4),
+            Text('Make it yours before sending.', style: AppText.caption),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              minLines: 3,
+              maxLines: 6,
+              autofocus: true,
+              style: AppText.body.copyWith(color: AppColors.textPrimary),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: AppColors.surfaceAlt,
+                contentPadding: const EdgeInsets.all(14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            PrimaryButton(
+              label: 'Send reply',
+              icon: Icons.send_rounded,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

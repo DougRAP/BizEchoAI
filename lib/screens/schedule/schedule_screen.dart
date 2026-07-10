@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/placeholder_data.dart';
 import '../../models/scheduled_post.dart';
@@ -25,7 +26,7 @@ class ScheduleScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,23 +44,31 @@ class ScheduleScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                _NewPostButton(onTap: () {}),
+                _NewPostButton(onTap: () => context.go('/voice')),
               ],
             ),
             const SizedBox(height: 20),
             const _WeekStrip(),
             const SizedBox(height: 24),
-            for (final entry in _grouped.entries) ...[
-              _DayHeader(label: entry.key, count: entry.value.length),
-              const SizedBox(height: 12),
-              ...entry.value.map(
-                (p) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _ScheduledCard(post: p),
+            if (Demo.schedule.isEmpty)
+              const EmptyState(
+                icon: Icons.event_note_rounded,
+                title: 'Nothing scheduled yet',
+                message:
+                    'Record a quick voice note and your ready-to-post content will line up here.',
+              )
+            else
+              for (final entry in _grouped.entries) ...[
+                _DayHeader(label: entry.key, count: entry.value.length),
+                const SizedBox(height: 12),
+                ...entry.value.map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _ScheduledCard(post: p),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-            ],
+                const SizedBox(height: 12),
+              ],
           ],
         ),
       ),

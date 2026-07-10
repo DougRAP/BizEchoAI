@@ -153,3 +153,41 @@ class InitialsAvatar extends StatelessWidget {
     );
   }
 }
+
+/// Friendly placeholder shown when a list has no items yet.
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 44, horizontal: 24),
+      child: Column(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: const BoxDecoration(
+              color: AppColors.primarySoft,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 32, color: AppColors.primary),
+          ),
+          const SizedBox(height: 16),
+          Text(title, textAlign: TextAlign.center, style: AppText.h3),
+          const SizedBox(height: 6),
+          Text(message, textAlign: TextAlign.center, style: AppText.body),
+        ],
+      ),
+    );
+  }
+}

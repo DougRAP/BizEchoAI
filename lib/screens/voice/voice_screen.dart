@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/placeholder_data.dart';
 import '../../models/social_platform.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -12,10 +14,11 @@ import '../../widgets/primary_button.dart';
 import 'voice_controller.dart';
 
 /// Mock AI output — one caption per platform. Replaced by a real API later.
-const Map<SocialPlatform, String> _generated = {
+/// Business name is single-sourced from [Demo] so it stays consistent.
+Map<SocialPlatform, String> get _generated => {
   SocialPlatform.instagram:
-      'Something wonderful is brewing at Bloom Café today ☕✨ Our maple '
-      'pecan latte is back for the season — made with locally sourced '
+      'Something wonderful is brewing at ${Demo.businessName} today ☕✨ Our '
+      'maple pecan latte is back for the season — made with locally sourced '
       'syrup and a whole lot of love. Swing by and treat yourself, '
       'you’ve earned it. 💛',
   SocialPlatform.facebook:
@@ -23,8 +26,8 @@ const Map<SocialPlatform, String> _generated = {
       'the season, made with locally sourced syrup. Come say hi this '
       'week — we’d love to see you. ☕',
   SocialPlatform.google:
-      'Our seasonal maple pecan latte is now available at Bloom Café! Made '
-      'with locally sourced maple syrup — the cosiest way to start your '
+      'Our seasonal maple pecan latte is now available at ${Demo.businessName}! '
+      'Made with locally sourced maple syrup — the cosiest way to start your '
       'morning. Visit us this week. ☕🍁',
 };
 
@@ -131,6 +134,7 @@ class _RecordViewState extends ConsumerState<_RecordView>
                       anim: _anim,
                       recording: stage == VoiceStage.recording,
                       onTap: () {
+                        HapticFeedback.lightImpact();
                         if (stage == VoiceStage.recording) {
                           controller.stopAndGenerate();
                         } else {
@@ -366,7 +370,7 @@ class _ResultViewState extends ConsumerState<_ResultView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
           child: Row(
             children: [
               Expanded(
@@ -409,7 +413,7 @@ class _ResultViewState extends ConsumerState<_ResultView> {
           height: 48,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             children: SocialPlatform.values.map((p) {
               final active = p == _selected;
               return Padding(
@@ -458,7 +462,7 @@ class _ResultViewState extends ConsumerState<_ResultView> {
         const SizedBox(height: 16),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             children: [
               AppCard(
                 child: Column(
@@ -494,6 +498,8 @@ class _ResultViewState extends ConsumerState<_ResultView> {
                           '${_generated[_selected]!.length} chars',
                           style: AppText.caption,
                         ),
+                        const SizedBox(width: 10),
+                        _CopyButton(text: _generated[_selected]!),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -582,6 +588,46 @@ class _ResultViewState extends ConsumerState<_ResultView> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Small "Copy" affordance that copies the caption and confirms via SnackBar.
+class _CopyButton extends StatelessWidget {
+  const _CopyButton({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () async {
+        await Clipboard.setData(ClipboardData(text: text));
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Caption copied'),
+              duration: Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.copy_rounded, size: 15, color: AppColors.tealText),
+          const SizedBox(width: 4),
+          Text(
+            'Copy',
+            style: AppText.caption.copyWith(
+              color: AppColors.tealText,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

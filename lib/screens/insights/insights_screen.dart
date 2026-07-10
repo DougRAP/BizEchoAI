@@ -27,7 +27,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
           children: [
             Text('Insights', style: AppText.h1),
             const SizedBox(height: 4),
@@ -189,7 +189,7 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-class _ReachChartCard extends StatelessWidget {
+class _ReachChartCard extends StatefulWidget {
   const _ReachChartCard({
     required this.data,
     required this.title,
@@ -202,17 +202,37 @@ class _ReachChartCard extends StatelessWidget {
   final String subtitle;
   final String delta;
 
+  @override
+  State<_ReachChartCard> createState() => _ReachChartCardState();
+}
+
+class _ReachChartCardState extends State<_ReachChartCard>
+    with SingleTickerProviderStateMixin {
+  // Gentle looping shimmer over the bars — a light "loading" shine even though
+  // the data is static for now.
+  late final AnimationController _shimmer = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  )..repeat();
+
   int get _peakIndex {
     var peak = 0;
-    for (var i = 1; i < data.length; i++) {
-      if (data[i].height > data[peak].height) peak = i;
+    for (var i = 1; i < widget.data.length; i++) {
+      if (widget.data[i].height > widget.data[peak].height) peak = i;
     }
     return peak;
   }
 
   @override
+  void dispose() {
+    _shimmer.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     const barHeight = 120.0;
+    final data = widget.data;
     final peak = _peakIndex;
 
     return AppCard(
@@ -226,50 +246,71 @@ class _ReachChartCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppText.h3),
+                    Text(widget.title, style: AppText.h3),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: AppText.caption),
+                    Text(widget.subtitle, style: AppText.caption),
                   ],
                 ),
               ),
               SoftPill(
-                label: delta,
+                label: widget.delta,
                 color: AppColors.success,
                 icon: Icons.trending_up_rounded,
               ),
             ],
           ),
           const SizedBox(height: 20),
-          // Bars in a fixed-height band...
+          // Bars in a fixed-height band, with a soft shimmer sweeping across.
           SizedBox(
             height: barHeight,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (var i = 0; i < data.length; i++)
-                  Container(
-                    width: 26,
-                    height: barHeight * data[i].height,
-                    decoration: BoxDecoration(
-                      gradient: i == peak
-                          ? AppColors.tealGradient
-                          : LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                AppColors.primary.withValues(alpha: 0.30),
-                                AppColors.primary.withValues(alpha: 0.16),
-                              ],
-                            ),
-                      borderRadius: BorderRadius.circular(8),
+            child: AnimatedBuilder(
+              animation: _shimmer,
+              builder: (context, child) {
+                final center = -0.4 + _shimmer.value * 1.8; // left → right
+                return ShaderMask(
+                  // srcATop tints only the painted bars, not the gaps between.
+                  blendMode: BlendMode.srcATop,
+                  shaderCallback: (rect) => LinearGradient(
+                    begin: Alignment(center - 0.35, 0),
+                    end: Alignment(center + 0.35, 0),
+                    colors: [
+                      Colors.white.withValues(alpha: 0.0),
+                      Colors.white.withValues(alpha: 0.28),
+                      Colors.white.withValues(alpha: 0.0),
+                    ],
+                    stops: const [0.0, 0.5, 1.0],
+                  ).createShader(rect),
+                  child: child,
+                );
+              },
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (var i = 0; i < data.length; i++)
+                    Container(
+                      width: 26,
+                      height: barHeight * data[i].height,
+                      decoration: BoxDecoration(
+                        gradient: i == peak
+                            ? AppColors.tealGradient
+                            : LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  AppColors.primary.withValues(alpha: 0.30),
+                                  AppColors.primary.withValues(alpha: 0.16),
+                                ],
+                              ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          // ...labels in their own row so they never clip at large text. (F18)
+          // Labels in their own row so they never clip at large text. (F18)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
